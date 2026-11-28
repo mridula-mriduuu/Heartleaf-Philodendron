@@ -1,0 +1,543 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Heartleaf Philodendron</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Layout: one live 3D stage with the title and controls laid over it, then a plain grid of care facts. */
+:root {
+  --bg: #e8eee7;
+  --fg: #13211a;
+  --muted: #475b4f;
+  --line: #bccabf;
+  --accent: #2c7a4b;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  /* stage tokens, rewritten by script as the light changes */
+  --sky-top: #c9dcec;
+  --sky-bot: #f3d4b3;
+  --stage-fg: #14261b;
+  --stage-inv: #eaf2ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1812; --fg: #e2ece4; --muted: #9db2a4; --line: #2a3b31; --accent: #7bc896;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1812; --fg: #e2ece4; --muted: #9db2a4; --line: #2a3b31; --accent: #7bc896;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+.stage {
+  position: relative;
+  height: clamp(580px, 90vh, 880px);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+  color: var(--stage-fg);
+}
+.stage canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; touch-action: pan-y; cursor: grab; outline-offset: -4px;
+}
+.stage canvas:active { cursor: grabbing; }
+.overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  padding-block: 28px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.overlay > * { min-width: 0; }
+.latin { font-style: italic; font-size: 0.95rem; letter-spacing: 0.01em; margin: 0 0 6px; opacity: 0.85; }
+h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2.3rem, 7vw, 4.8rem); line-height: 0.98; letter-spacing: -0.025em;
+  margin: 0 0 14px; max-width: 9ch; text-wrap: balance;
+}
+.lede { max-width: 34ch; margin: 0; font-size: 1rem; opacity: 0.9; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; justify-content: space-between; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.8; }
+.seg { display: inline-flex; border: 1px solid color-mix(in srgb, var(--stage-fg) 40%, transparent); border-radius: 999px; padding: 3px; pointer-events: auto; background: color-mix(in srgb, var(--stage-inv) 22%, transparent); backdrop-filter: blur(6px); }
+.seg button {
+  font: inherit; font-size: 0.88rem; font-weight: 500; color: inherit; background: transparent;
+  border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; min-height: 34px;
+}
+.seg button[aria-pressed="true"] { background: var(--stage-fg); color: var(--stage-inv); }
+.seg button:focus-visible { outline: 2px solid var(--stage-fg); outline-offset: 2px; }
+.hint { font-size: 0.8rem; opacity: 0.8; margin: 0; }
+#nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+main { max-width: 1080px; margin: 0 auto; padding-block: 56px 40px; }
+h2 { font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 8px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 32px; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 28px 32px; }
+.fact { border-top: 2px solid var(--line); padding-top: 14px; min-width: 0; }
+.fact dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.fact dd { margin: 4px 0 0; }
+.fact .v { display: block; font-family: var(--display); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.fact .n { display: block; margin-top: 4px; color: var(--fg); font-size: 0.95rem; max-width: 36ch; }
+footer { max-width: 1080px; margin: 0 auto; padding-block: 8px 48px; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 560px) { .controls { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<section class="stage" id="stage" aria-label="Interactive 3D heartleaf philodendron">
+  <canvas id="gl" tabindex="0" role="img" aria-label="A potted heartleaf philodendron swaying gently. Drag sideways to rotate it."></canvas>
+  <div id="nogl" hidden>This scene needs WebGL, which your browser did not provide.</div>
+  <div class="overlay">
+    <div>
+      <p class="latin">Philodendron hederaceum</p>
+      <h1>Heartleaf Philodendron</h1>
+      <p class="lede">A trailing aroid from Central America and the Caribbean, grown here leaf by leaf in your browser. It moves with the light and the air.</p>
+    </div>
+    <div class="controls">
+      <div class="group">
+        <span id="lbl-light">Light</span>
+        <div class="seg" role="group" aria-labelledby="lbl-light" id="seg-light">
+          <button type="button" data-light="morning" aria-pressed="true">Morning</button>
+          <button type="button" data-light="midday" aria-pressed="false">Midday</button>
+          <button type="button" data-light="dusk" aria-pressed="false">Dusk</button>
+        </div>
+      </div>
+      <div class="group">
+        <span id="lbl-air">Air</span>
+        <div class="seg" role="group" aria-labelledby="lbl-air" id="seg-air">
+          <button type="button" data-wind="still" aria-pressed="false">Still</button>
+          <button type="button" data-wind="breeze" aria-pressed="true">Breeze</button>
+          <button type="button" data-wind="gust" aria-pressed="false">Gust</button>
+        </div>
+      </div>
+      <p class="hint">Drag sideways to turn the pot</p>
+    </div>
+  </div>
+</section>
+
+<main>
+  <h2>Care at a glance</h2>
+  <p class="sub">Heartleaf philodendron forgives a lot. These are the numbers that keep it growing long vines instead of surviving.</p>
+  <dl class="facts">
+    <div class="fact"><dt>Light</dt><dd><span class="v">10,000–20,000 lux</span><span class="n">Bright, indirect. It holds on at 2,500 lux but grows slowly and the gaps between leaves stretch.</span></dd></div>
+    <div class="fact"><dt>Water</dt><dd><span class="v">Every 7–10 days</span><span class="n">When the top 3 cm (1 in) of mix has dried out. Let the pot drain fully each time.</span></dd></div>
+    <div class="fact"><dt>Temperature</dt><dd><span class="v">18–29 °C</span><span class="n">65–85 °F. Keep it above 12 °C (54 °F) and away from cold window glass in winter.</span></dd></div>
+    <div class="fact"><dt>Humidity</dt><dd><span class="v">40–60 %</span><span class="n">Ordinary indoor air is fine. Dry leaf tips usually point to missed watering, not low humidity.</span></dd></div>
+    <div class="fact"><dt>Feeding</dt><dd><span class="v">Every 4–6 weeks</span><span class="n">Balanced fertilizer at half strength, spring through summer only.</span></dd></div>
+    <div class="fact"><dt>Pets</dt><dd><span class="v">Toxic</span><span class="n">Calcium oxalate crystals in the leaves irritate the mouth of cats and dogs. Keep trailing vines out of reach.</span></dd></div>
+  </dl>
+</main>
+<footer>Every leaf, stem and pebble in the scene is generated in code and lit and shadowed live with three.js.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('gl');
+  var nogl = document.getElementById('nogl');
+  if (!window.THREE) { nogl.hidden = false; return; }
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (e) { nogl.hidden = false; return; }
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000, 0);
+  var aniso = renderer.capabilities.getMaxAnisotropy();
+
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = mulberry(11);
+  var V3 = THREE.Vector3, UP = new V3(0, 1, 0);
+
+  function mkCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function mkTex(c, srgb, rx, ry) {
+    var t = new THREE.CanvasTexture(c);
+    if (srgb) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = aniso;
+    if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+    return t;
+  }
+
+  /* ---------- leaf textures ---------- */
+  var TINTS = [
+    { base: '#1b4f2b', tip: '#2b6f35', vein: 'rgba(176,214,140,0.7)' },
+    { base: '#2a6b35', tip: '#4b9142', vein: 'rgba(196,228,152,0.75)' },
+    { base: '#4a8c36', tip: '#92c04c', vein: 'rgba(222,240,170,0.8)' }
+  ];
+  function paintLeaf(g, W, H, mode, tint) {
+    var color = mode === 'c';
+    var vein = color ? tint.vein : 'rgba(30,30,30,0.9)';
+    g.lineCap = 'round';
+    for (var n = 0; n < 650; n++) {
+      var x = rnd() * W, y = rnd() * H, s = x < W / 2 ? -1 : 1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * 9, y - 15);
+      g.lineWidth = 1; g.strokeStyle = color ? tint.vein.replace(/[\d.]+\)$/, '0.09)') : 'rgba(30,30,30,0.16)'; g.stroke();
+    }
+    for (var k = 0; k < 10; k++) {
+      var t = (k + 0.5) / 10, yb = H * (0.96 - 0.82 * t);
+      [-1, 1].forEach(function (sd) {
+        g.beginPath(); g.moveTo(W / 2, yb);
+        g.quadraticCurveTo(W / 2 + sd * W * 0.22, yb - H * 0.015, W / 2 + sd * W * 0.49, yb - H * (0.12 + 0.04 * (1 - t)));
+        g.lineWidth = 3.4 - 1.8 * t; g.strokeStyle = vein; g.stroke();
+      });
+    }
+    g.beginPath(); g.moveTo(W / 2 - 7, H); g.lineTo(W / 2 - 1.2, H * 0.04); g.lineTo(W / 2 + 1.2, H * 0.04); g.lineTo(W / 2 + 7, H); g.closePath();
+    g.fillStyle = color ? 'rgba(214,236,168,0.92)' : 'rgba(20,20,20,0.95)'; g.fill();
+  }
+  var leafMats = TINTS.map(function (tint) {
+    var W = 512, H = 512;
+    var c = mkCanvas(W, H), g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, H, 0, 0);
+    gr.addColorStop(0, tint.base); gr.addColorStop(1, tint.tip);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 320; i++) {
+      var light = rnd() > 0.5;
+      g.fillStyle = light ? 'rgba(150,200,110,0.05)' : 'rgba(5,40,15,0.06)';
+      g.beginPath(); g.arc(rnd() * W, rnd() * H, 8 + rnd() * 42, 0, 6.283); g.fill();
+    }
+    paintLeaf(g, W, H, 'c', tint);
+    var b = mkCanvas(W, H), bg = b.getContext('2d');
+    bg.fillStyle = '#8a8a8a'; bg.fillRect(0, 0, W, H);
+    for (var j = 0; j < 260; j++) {
+      bg.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+      bg.beginPath(); bg.arc(rnd() * W, rnd() * H, 6 + rnd() * 30, 0, 6.283); bg.fill();
+    }
+    paintLeaf(bg, W, H, 'b', tint);
+    var map = mkTex(c, true);
+    return new THREE.MeshStandardMaterial({
+      map: map, bumpMap: mkTex(b, false), bumpScale: 1.6, roughness: 0.4, metalness: 0,
+      side: THREE.DoubleSide, emissive: new THREE.Color(0x0e3d16), emissiveMap: map, emissiveIntensity: 0.32
+    });
+  });
+
+  /* ---------- leaf geometry: a heart-shaped, domed, wavy-edged blade ---------- */
+  function leafGeometry(len, wid) {
+    var SU = 36, SV = 18, pos = [], uv = [], idx = [];
+    var ph = rnd() * 6.28, wf = 10 + rnd() * 6, bend = 0.22 + rnd() * 0.22;
+    for (var i = 0; i <= SU; i++) {
+      var u = i / SU, up = u * 0.92 + 0.08;
+      var hw = wid * Math.pow(Math.max(Math.sin(Math.PI * Math.pow(up, 0.7)), 0), 0.85);
+      for (var j = 0; j <= SV; j++) {
+        var v = -1 + 2 * j / SV, av = Math.abs(v);
+        var x = v * hw;
+        var y = u * len - 0.2 * len * Math.pow(av, 1.8) * Math.pow(1 - u, 2.2);
+        var z = 0.22 * hw * av - 0.32 * hw * v * v - bend * len * u * u * 0.6
+              + 0.05 * wid * Math.sin(u * wf + ph) * Math.pow(av, 2.5);
+        pos.push(x, y, z); uv.push(j / SV, u);
+      }
+    }
+    for (var a = 0; a < SU; a++) for (var b = 0; b < SV; b++) {
+      var p = a * (SV + 1) + b, q = p + 1, r = p + SV + 1, s = r + 1;
+      idx.push(p, q, r, q, s, r);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+  function basisQuat(f) {
+    var Y = f.clone().normalize();
+    var Z = UP.clone().sub(Y.clone().multiplyScalar(UP.dot(Y)));
+    if (Z.lengthSq() < 1e-4) Z = new V3(0, 0, 1);
+    Z.normalize();
+    var X = new V3().crossVectors(Y, Z).normalize();
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+  }
+
+  /* ---------- scene ---------- */
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+  var rig = new THREE.Group(); scene.add(rig);
+
+  // wooden table top and pedestal
+  var wc = mkCanvas(512, 512), wg = wc.getContext('2d');
+  wg.fillStyle = '#6b4a31'; wg.fillRect(0, 0, 512, 512);
+  for (var wy = 0; wy < 512; wy += 2) {
+    wg.fillStyle = 'rgba(' + (rnd() > 0.5 ? '255,220,170,' : '30,15,5,') + (0.03 + rnd() * 0.08) + ')';
+    wg.fillRect(0, wy, 512, 1 + rnd() * 2);
+  }
+  for (var wl = 0; wl < 40; wl++) {
+    wg.strokeStyle = 'rgba(30,15,5,0.18)'; wg.lineWidth = 1; wg.beginPath();
+    var yy = rnd() * 512; wg.moveTo(0, yy); wg.bezierCurveTo(170, yy + rnd() * 14 - 7, 340, yy + rnd() * 14 - 7, 512, yy); wg.stroke();
+  }
+  var woodMat = new THREE.MeshStandardMaterial({ map: mkTex(wc, true), roughness: 0.62, metalness: 0 });
+  var table = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.1, 0.14, 96), woodMat);
+  table.position.y = -0.07; table.receiveShadow = true; table.castShadow = true; rig.add(table);
+  var ped = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 3.2, 40), woodMat);
+  ped.position.y = -1.74; ped.castShadow = true; rig.add(ped);
+
+  // ceramic pot
+  var pc = mkCanvas(512, 512), pg = pc.getContext('2d');
+  pg.fillStyle = '#d9d1c3'; pg.fillRect(0, 0, 512, 512);
+  for (var pn = 0; pn < 5200; pn++) {
+    pg.fillStyle = rnd() > 0.3 ? 'rgba(90,70,50,' + (0.08 + rnd() * 0.25) + ')' : 'rgba(255,255,255,0.25)';
+    pg.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+  var potMat = new THREE.MeshStandardMaterial({ map: mkTex(pc, true, 3, 1), bumpMap: mkTex(pc, false, 3, 1), bumpScale: 0.6, roughness: 0.55, side: THREE.DoubleSide });
+  var prof = [[0, 0], [0.4, 0], [0.44, 0.03], [0.5, 0.4], [0.61, 0.88], [0.645, 0.9], [0.65, 0.95], [0.62, 0.965], [0.57, 0.945], [0.56, 0.8]]
+    .map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  var pot = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), potMat);
+  pot.castShadow = pot.receiveShadow = true; rig.add(pot);
+
+  // soil with pebbles
+  var sc = mkCanvas(256, 256), sg = sc.getContext('2d');
+  sg.fillStyle = '#2b1d14'; sg.fillRect(0, 0, 256, 256);
+  for (var sn = 0; sn < 4000; sn++) {
+    sg.fillStyle = 'rgba(' + (rnd() > 0.5 ? '90,66,46,' : '10,6,3,') + (0.2 + rnd() * 0.5) + ')';
+    sg.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 3, 1 + rnd() * 3);
+  }
+  var soil = new THREE.Mesh(
+    new THREE.SphereGeometry(0.585, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: mkTex(sc, true, 2, 2), bumpMap: mkTex(sc, false, 2, 2), bumpScale: 2, roughness: 1 })
+  );
+  soil.scale.y = 0.14; soil.position.y = 0.8; soil.receiveShadow = true; rig.add(soil);
+  var pebMat = new THREE.MeshStandardMaterial({ color: 0x8d8a83, roughness: 0.8 });
+  for (var pb = 0; pb < 34; pb++) {
+    var pa = rnd() * 6.283, pr = Math.sqrt(rnd()) * 0.5;
+    var pm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.025 + rnd() * 0.03, 1), pebMat);
+    pm.position.set(Math.cos(pa) * pr, 0.8 + 0.08 * (1 - pr * pr / 0.34) + 0.005, Math.sin(pa) * pr);
+    pm.scale.set(1, 0.6, 1); pm.castShadow = true; pm.material = pebMat.clone(); pm.material.color.setHSL(0.09, 0.05, 0.35 + rnd() * 0.3);
+    rig.add(pm);
+  }
+
+  /* ---------- plant ---------- */
+  var stemMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+  var stems = [];
+  function addStem(o) {
+    var group = new THREE.Group(); group.position.copy(o.base);
+    var curve = new THREE.CatmullRomCurve3(o.pts.map(function (p) { return p.clone(); }));
+    var segs = 28, rad = 6;
+    var tg = new THREE.TubeGeometry(curve, segs, o.radius, rad, false);
+    var pos = tg.attributes.position, col = new Float32Array(pos.count * 3);
+    var cA = new THREE.Color(0x7d5b3b), cB = new THREE.Color(0x5f9a3b), tmp = new THREE.Color();
+    for (var i = 0; i <= segs; i++) {
+      var p = curve.getPointAt(i / segs), taper = 1 - 0.45 * (i / segs);
+      tmp.copy(cA).lerp(cB, Math.min(1, i / segs * 2.2));
+      for (var j = 0; j <= rad; j++) {
+        var k = i * (rad + 1) + j;
+        pos.setXYZ(k, p.x + (pos.getX(k) - p.x) * taper, p.y + (pos.getY(k) - p.y) * taper, p.z + (pos.getZ(k) - p.z) * taper);
+        col[k * 3] = tmp.r; col[k * 3 + 1] = tmp.g; col[k * 3 + 2] = tmp.b;
+      }
+    }
+    tg.setAttribute('color', new THREE.BufferAttribute(col, 3)); tg.computeVertexNormals();
+    var tube = new THREE.Mesh(tg, stemMat); tube.castShadow = true; tube.receiveShadow = true; group.add(tube);
+    var leaves = [];
+    o.leaves.forEach(function (L) {
+      var pt = curve.getPointAt(L.t), tn = curve.getTangentAt(L.t), f;
+      if (L.kind === 'tip') {
+        f = tn.clone().multiplyScalar(0.3).add(o.out.clone().multiplyScalar(0.9)).add(new V3(0, L.dy, 0));
+      } else {
+        var side = new V3().crossVectors(tn, UP).normalize().multiplyScalar(L.sgn * 0.9);
+        f = side.add(tn.clone().multiplyScalar(0.3)).add(o.out.clone().multiplyScalar(0.35)).add(new V3(0, L.dy, 0));
+      }
+      var pivot = new THREE.Group(); pivot.position.copy(pt);
+      pivot.quaternion.copy(basisQuat(f)); pivot.rotateY(L.roll);
+      var flutter = new THREE.Group(); pivot.add(flutter);
+      var mesh = new THREE.Mesh(leafGeometry(L.len, L.wid), leafMats[L.tint]);
+      mesh.castShadow = true; mesh.receiveShadow = true; flutter.add(mesh);
+      group.add(pivot);
+      leaves.push({ pivot: pivot, flutter: flutter, ph: rnd() * 6.283, pitch: L.pitch });
+    });
+    rig.add(group);
+    stems.push({ group: group, leaves: leaves, ph: rnd() * 6.283, flex: o.flex, delay: o.delay });
+  }
+
+  var N = 17;
+  for (var i = 0; i < N; i++) {
+    var t = i / (N - 1);
+    var a = i * 2.399963 + rnd() * 0.3;
+    var o = new V3(Math.cos(a), 0, Math.sin(a));
+    var h = 1.7 - 1.0 * t + rnd() * 0.25;
+    var reach = 0.25 + 0.78 * t + rnd() * 0.15;
+    var droop = t > 0.45 ? (t - 0.45) * 1.25 : 0;
+    var r0 = 0.04 + 0.18 * rnd();
+    var perp = new V3(-o.z, 0, o.x).multiplyScalar((rnd() - 0.5) * 0.25);
+    var base = new V3(Math.cos(a) * r0, 0.86, Math.sin(a) * r0);
+    var pts = [
+      new V3(0, 0, 0),
+      o.clone().multiplyScalar(reach * 0.08).add(new V3(0, h * 0.45, 0)),
+      o.clone().multiplyScalar(reach * 0.5).add(perp).add(new V3(0, h * 1.0, 0)),
+      o.clone().multiplyScalar(reach).add(perp.clone().multiplyScalar(1.3)).add(new V3(0, h - droop, 0))
+    ];
+    var size = 1.05 - 0.22 * t + rnd() * 0.15;
+    var leaves = [{ kind: 'tip', t: 1, dy: -0.35 + rnd() * 0.4, roll: (rnd() - 0.5) * 0.7, pitch: 0.05 + rnd() * 0.12,
+                    len: 0.92 * size, wid: 0.5 * size, tint: t < 0.3 ? 2 : (rnd() > 0.5 ? 1 : 0) }];
+    if (i % 2 === 0) leaves.push({ kind: 'side', t: 0.62, sgn: rnd() > 0.5 ? 1 : -1, dy: -0.1, roll: (rnd() - 0.5) * 0.6, pitch: 0.1,
+                                   len: 0.55 * size, wid: 0.3 * size, tint: rnd() > 0.5 ? 1 : 2 });
+    addStem({ base: base, pts: pts, radius: 0.024 * (1.1 - 0.3 * t), out: o, leaves: leaves, flex: 1, delay: 0.25 + i * 0.13 });
+  }
+  // trailing vines over the rim
+  [0.9, 2.5, 4.4].forEach(function (a, vi) {
+    var o = new V3(Math.cos(a), 0, Math.sin(a)), pp = new V3(-o.z, 0, o.x);
+    var base = new V3(Math.cos(a) * 0.45, 0.88, Math.sin(a) * 0.45);
+    var P = function (r, y, w) { return o.clone().multiplyScalar(r).add(new V3(0, y, 0)).add(pp.clone().multiplyScalar(w || 0)); };
+    var pts = [P(0, 0), P(0.12, 0.1), P(0.24, 0.12, 0.02), P(0.31, 0.02, 0.04), P(0.35, -0.2, 0.06), P(0.4, -0.5, 0.02), P(0.5, -0.72, -0.08), P(0.85, -0.8, -0.2)];
+    var leaves = [0.34, 0.46, 0.58, 0.7, 0.82, 0.94].map(function (tt, k) {
+      return { kind: 'side', t: tt, sgn: k % 2 ? 1 : -1, dy: -0.55, roll: (rnd() - 0.5) * 0.5, pitch: 0.1, len: 0.46 + rnd() * 0.14, wid: 0.27 + rnd() * 0.08, tint: rnd() > 0.5 ? 1 : 0 };
+    });
+    addStem({ base: base, pts: pts, radius: 0.013, out: o, leaves: leaves, flex: 0.12, delay: 1.2 + vi * 0.35 });
+  });
+
+  /* ---------- lights ---------- */
+  var sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  var sc2 = sun.shadow.camera; sc2.left = -4.5; sc2.right = 4.5; sc2.top = 4.5; sc2.bottom = -4.5; sc2.near = 0.5; sc2.far = 24;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+  sun.target.position.set(0, 1.2, 0);
+  scene.add(sun, sun.target);
+  var hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); scene.add(hemi);
+  var rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(-1, 3, -5); scene.add(rim);
+  var wallMat = new THREE.ShadowMaterial({ opacity: 0.2 });
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), wallMat);
+  wall.position.set(0, 2.2, -2.6); wall.receiveShadow = true; scene.add(wall);
+
+  // dust motes
+  var DN = 240, dpos = new Float32Array(DN * 3), dseed = [];
+  for (var d = 0; d < DN; d++) { dseed.push([rnd() * 6.283, rnd() * 6.283, 0.2 + rnd() * 0.5]); dpos[d * 3] = (rnd() - 0.5) * 6; dpos[d * 3 + 1] = rnd() * 4; dpos[d * 3 + 2] = (rnd() - 0.5) * 4; }
+  var dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  var sprite = mkCanvas(64, 64), sx = sprite.getContext('2d'), sgr = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  sgr.addColorStop(0, 'rgba(255,255,255,1)'); sgr.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = sgr; sx.fillRect(0, 0, 64, 64);
+  var dustMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(sprite), size: 0.07, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfff1d6, opacity: 0.6 });
+  var dust = new THREE.Points(dg, dustMat); scene.add(dust);
+
+  /* ---------- light presets ---------- */
+  var PRESETS = {
+    morning: { sunColor: 0xffcf9a, sunInt: 2.3, sunPos: [-4.5, 4.2, 5.2], hemiSky: 0xbcd3ea, hemiGnd: 0xcfb48f, hemiInt: 0.85, rimColor: 0xaecaff, rimInt: 0.5, skyTop: 0xc9dcec, skyBot: 0xf3d4b3, fg: 0x14261b, inv: 0xeaf2ea, dust: 0.7, wall: 0.2 },
+    midday:  { sunColor: 0xfff4e0, sunInt: 3.0, sunPos: [1.8, 8, 3.2], hemiSky: 0xcfe4ff, hemiGnd: 0xd9d6c4, hemiInt: 1.0, rimColor: 0xdfeaff, rimInt: 0.35, skyTop: 0xb4d3ea, skyBot: 0xe7efe6, fg: 0x10221a, inv: 0xe9f1ea, dust: 0.22, wall: 0.22 },
+    dusk:    { sunColor: 0xff8a4d, sunInt: 2.3, sunPos: [5, 2.0, 4.5], hemiSky: 0x5a5a9a, hemiGnd: 0x3a2a3a, hemiInt: 0.65, rimColor: 0x7aa0ff, rimInt: 0.9, skyTop: 0x1c1838, skyBot: 0x9a4f58, fg: 0xf6ece6, inv: 0x2a1d33, dust: 0.9, wall: 0.38 }
+  };
+  function snap(p) {
+    return { sunColor: new THREE.Color(p.sunColor), sunInt: p.sunInt, sunPos: new V3().fromArray(p.sunPos), hemiSky: new THREE.Color(p.hemiSky), hemiGnd: new THREE.Color(p.hemiGnd), hemiInt: p.hemiInt,
+      rimColor: new THREE.Color(p.rimColor), rimInt: p.rimInt, skyTop: new THREE.Color(p.skyTop), skyBot: new THREE.Color(p.skyBot), fg: new THREE.Color(p.fg), inv: new THREE.Color(p.inv), dust: p.dust, wall: p.wall };
+  }
+  var cur = snap(PRESETS.morning), tgt = snap(PRESETS.morning), lastCss = '';
+  function stepLight(dt) {
+    var k = 1 - Math.exp(-dt * 2.4);
+    ['sunColor', 'hemiSky', 'hemiGnd', 'rimColor', 'skyTop', 'skyBot', 'fg', 'inv'].forEach(function (n) { cur[n].lerp(tgt[n], k); });
+    cur.sunPos.lerp(tgt.sunPos, k);
+    ['sunInt', 'hemiInt', 'rimInt', 'dust', 'wall'].forEach(function (n) { cur[n] += (tgt[n] - cur[n]) * k; });
+    sun.color.copy(cur.sunColor); sun.intensity = cur.sunInt; sun.position.copy(cur.sunPos);
+    hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGnd); hemi.intensity = cur.hemiInt;
+    rim.color.copy(cur.rimColor); rim.intensity = cur.rimInt;
+    wallMat.opacity = cur.wall; dustMat.opacity = cur.dust;
+    var css = cur.skyTop.getHexString() + cur.skyBot.getHexString() + cur.fg.getHexString() + cur.inv.getHexString();
+    if (css !== lastCss) {
+      lastCss = css;
+      stage.style.setProperty('--sky-top', '#' + cur.skyTop.getHexString());
+      stage.style.setProperty('--sky-bot', '#' + cur.skyBot.getHexString());
+      stage.style.setProperty('--stage-fg', '#' + cur.fg.getHexString());
+      stage.style.setProperty('--stage-inv', '#' + cur.inv.getHexString());
+    }
+  }
+  stepLight(10); // settle on the starting state immediately
+  var windTarget = 0.7, wind = 0.7;
+  var WINDS = { still: 0.18, breeze: 0.7, gust: 1.7 };
+  function bind(id, attr, fn) {
+    var box = document.getElementById(id);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      fn(b.getAttribute(attr));
+    });
+  }
+  bind('seg-light', 'data-light', function (v) { tgt = snap(PRESETS[v]); });
+  bind('seg-air', 'data-wind', function (v) { windTarget = WINDS[v]; });
+
+  /* ---------- camera and interaction ---------- */
+  var az = 0.5, azVel = 0, elev = 0.16, dragging = false, lx = 0, ly = 0, lastTouch = -99, T = 0;
+  var camDist = 7.6, target = new V3(0, 1.6, 0);
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camDist = 7.6 * Math.min(1.9, Math.max(1, 1.05 / (camera.aspect * 0.95)));
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+  resize();
+  canvas.addEventListener('pointerdown', function (e) { dragging = true; lx = e.clientX; ly = e.clientY; azVel = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    az += dx * 0.008; azVel = dx * 0.45; lastTouch = T;
+    if (e.pointerType === 'mouse') elev = Math.min(0.55, Math.max(0.02, elev + dy * 0.003));
+  });
+  function endDrag() { dragging = false; lastTouch = T; }
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { azVel -= 1.2; lastTouch = T; } else if (e.key === 'ArrowRight') { azVel += 1.2; lastTouch = T; }
+  });
+
+  /* ---------- animation ---------- */
+  var visible = true;
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(stage);
+  var clock = new THREE.Clock();
+  var amp = reduce ? 0.25 : 1;
+  function ease(x) { return 1 - Math.pow(1 - x, 3); }
+  function frame() {
+    requestAnimationFrame(frame);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (!visible) return;
+    T += dt;
+    stepLight(dt);
+    wind += (windTarget - wind) * Math.min(1, dt * 1.5);
+    var gust = 0.65 + 0.35 * Math.sin(T * 0.37) * Math.sin(T * 0.13 + 1.2);
+    var W = wind * gust * amp;
+
+    for (var s = 0; s < stems.length; s++) {
+      var st = stems[s];
+      var prog = reduce ? 1 : Math.min(1, Math.max(0, (T - st.delay) / 1.8));
+      var e = ease(prog);
+      st.group.scale.setScalar(0.001 + e);
+      var sw = Math.sin(T * 1.1 + st.ph) * 0.5 + Math.sin(T * 2.3 + st.ph * 2.1) * 0.25;
+      st.group.rotation.z = (-W * 0.045 + sw * 0.012 * (0.4 + W)) * st.flex;
+      st.group.rotation.x = sw * 0.01 * (0.3 + W) * st.flex;
+      for (var l = 0; l < st.leaves.length; l++) {
+        var lf = st.leaves[l];
+        var le = ease(Math.min(1, Math.max(0, (prog - 0.35) / 0.65)));
+        lf.pivot.scale.setScalar(0.001 + le);
+        lf.flutter.rotation.x = lf.pitch - (1 - le) * 1.1 + Math.sin(T * (2.2 + W * 2.5) + lf.ph) * (0.03 + 0.07 * W);
+        lf.flutter.rotation.y = Math.sin(T * (1.7 + W * 2) + lf.ph * 1.7) * (0.025 + 0.06 * W);
+      }
+    }
+
+    if (!dragging) {
+      az += azVel * dt; azVel *= Math.exp(-dt * 3);
+      if (!reduce && T - lastTouch > 4) az += dt * 0.12;
+    }
+    rig.rotation.y = az;
+    var ce = Math.cos(elev) * camDist;
+    camera.position.set(0, target.y + Math.sin(elev) * camDist, ce);
+    camera.lookAt(target);
+
+    var pa = dg.attributes.position.array;
+    for (var d = 0; d < DN; d++) {
+      var sd = dseed[d];
+      pa[d * 3] += (Math.sin(T * 0.3 + sd[0]) * 0.05 + W * 0.15) * dt;
+      pa[d * 3 + 1] += Math.sin(T * 0.4 + sd[1]) * 0.04 * dt + 0.012 * dt * sd[2];
+      pa[d * 3 + 2] += Math.cos(T * 0.25 + sd[0]) * 0.03 * dt;
+      if (pa[d * 3 + 1] > 4.2) pa[d * 3 + 1] = 0; if (pa[d * 3] > 3.2) pa[d * 3] = -3.2;
+    }
+    dg.attributes.position.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  frame();
+})();
+</script>
+
+</body></html>
